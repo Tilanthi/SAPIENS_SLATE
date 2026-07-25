@@ -1,0 +1,17 @@
+# Docker build context trim for deploy/cloudflare/container/Dockerfile
+# (context = repo root; keeps the image lean and the upload small)
+.git
+strvimarvin
+reports
+docs
+User_Manual
+*.pdf
+*.png
+*.tex
+youtube_transcript_*.txt
+venv
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+deploy/cloudflare/node_modules

@@ -1,0 +1,17 @@
+# SLATE dependencies — verified working set for Python 3.10 (2026-07-24).
+# Upstream requirements.txt pins target Python 3.14 and fail to resolve on
+# older interpreters; unpinned entries resolve to compatible versions.
+# Verified resolution on 3.10.12: numpy 2.2.x, pandas 2.3.x, fastapi 0.139.x,
+# uvicorn 0.51.x, pyarrow 25.x, scikit-learn 1.7.x, anthropic 0.119.x.
+numpy
+pandas
+anthropic
+fastapi
+uvicorn
+pyarrow
+requests
+httpx
+scikit-learn
+backoff
+# missing from upstream requirements.txt but imported by slate_core:
+pyyaml

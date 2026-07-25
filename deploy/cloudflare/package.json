@@ -1,0 +1,19 @@
+{
+  "name": "slate-cf",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SLATE (Tilanthi) ported to Cloudflare Containers — Worker front, container backend, Litestream->R2 persistence",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "^0.3.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260724.1",
+    "typescript": "^5.6.0",
+    "wrangler": "^4.0.0"
+  }
+}

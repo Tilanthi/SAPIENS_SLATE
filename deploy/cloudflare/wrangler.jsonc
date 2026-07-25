@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "slate-cf",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-07-01",
+
+  // SLATE fits in "basic" (1/4 vCPU, 1 GiB RAM, 4 GB disk):
+  // measured ~200-300 MB RAM, bursty CPU, image ~1.5 GB, DBs are MBs.
+  "containers": [
+    {
+      "class_name": "SlateContainer",
+      "image": "./container/Dockerfile",
+      // Build context = repo root, so COPY . picks up the whole SAPIENS_SLATE
+      // tree (trimmed by the root .dockerignore).
+      "image_build_context": "../..",
+      "instance_type": "basic",
+      "max_instances": 1
+    }
+  ],
+
+  "durable_objects": {
+    "bindings": [
+      { "name": "SLATE_CONTAINER", "class_name": "SlateContainer" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["SlateContainer"] }
+  ],
+
+  // Keep-alive + crash recovery for the discovery loop (see worker/index.ts).
+  // Remove this block if you prefer scale-to-zero (discovery pauses while
+  // the container sleeps; state is safe in R2 either way).
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+
+  // Non-secret config — replace the placeholders:
+  //   {{CF_ACCOUNT_ID}} -> your Cloudflare account ID (dash sidebar)
+  //   bucket name must match the R2 bucket you create (step 3 in README)
+  "vars": {
+    "R2_ENDPOINT": "https://{{CF_ACCOUNT_ID}}.r2.cloudflarestorage.com",
+    "R2_BUCKET": "slate-db"
+  },
+
+  "observability": { "enabled": true }
+
+  // Secrets — set AFTER first deploy (values never live in this file):
+  //   npx wrangler secret put SLATE_API_TOKEN        (any long random string)
+  //   npx wrangler secret put R2_ACCESS_KEY_ID       (R2 API token key ID)
+  //   npx wrangler secret put R2_SECRET_ACCESS_KEY   (R2 API token secret)
+}

@@ -1,0 +1,54 @@
+# Litestream config — SQLite streaming replication to Cloudflare R2.
+# All values come from env vars injected by the Worker (no secrets in image).
+#   R2_ENDPOINT  = https://<CF_ACCOUNT_ID>.r2.cloudflarestorage.com
+#   R2_BUCKET    = e.g. slate-db
+#   LITESTREAM_ACCESS_KEY_ID / LITESTREAM_SECRET_ACCESS_KEY = R2 API token pair
+# sync-interval 60s keeps R2 Class-A ops ~<10k/day for 5 DBs (well inside the
+# 1M/month free tier). Max data-loss window on an abrupt kill: ~60s.
+
+dbs:
+  - path: /app/SLATE/slate_core/slate_realistic_discoveries.db
+    replicas:
+      - type: s3
+        endpoint: ${R2_ENDPOINT}
+        bucket: ${R2_BUCKET}
+        path: slate/slate_realistic_discoveries
+        region: auto
+        force-path-style: true
+        sync-interval: 60s
+  - path: /app/SLATE/slate_core/strategy_results.db
+    replicas:
+      - type: s3
+        endpoint: ${R2_ENDPOINT}
+        bucket: ${R2_BUCKET}
+        path: slate/strategy_results
+        region: auto
+        force-path-style: true
+        sync-interval: 60s
+  - path: /app/SLATE/slate_core/slate_evolution.db
+    replicas:
+      - type: s3
+        endpoint: ${R2_ENDPOINT}
+        bucket: ${R2_BUCKET}
+        path: slate/slate_evolution
+        region: auto
+        force-path-style: true
+        sync-interval: 60s
+  - path: /app/SLATE/slate_core/dex_evolution.db
+    replicas:
+      - type: s3
+        endpoint: ${R2_ENDPOINT}
+        bucket: ${R2_BUCKET}
+        path: slate/dex_evolution
+        region: auto
+        force-path-style: true
+        sync-interval: 60s
+  - path: /app/SLATE/slate_core/amm_evolution.db
+    replicas:
+      - type: s3
+        endpoint: ${R2_ENDPOINT}
+        bucket: ${R2_BUCKET}
+        path: slate/amm_evolution
+        region: auto
+        force-path-style: true
+        sync-interval: 60s

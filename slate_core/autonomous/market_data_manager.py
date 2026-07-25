@@ -6,7 +6,7 @@ Automatically fetches and manages market data for autonomous operations.
 
 import logging
 import asyncio
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 from datetime import datetime, timedelta
 from dataclasses import dataclass
 

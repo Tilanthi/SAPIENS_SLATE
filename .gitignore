@@ -1,0 +1,123 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# SLATE specific
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+slate_realistic_discoveries.db
+slate_discoveries.db
+
+# Cache data (optional - comment out if you want to track sample data)
+# btc_data_cache/
+# sol_data_cache/
+# palace_data/
+
+# Logs
+*.log
+logs/
+
+# Funnel verdict log (runtime diagnostic, ASTRA §7.2 — accumulates across runs)
+slate_core/evolution_verdicts.jsonl
+slate_core/dex_verdicts.jsonl
+slate_core/amm_verdicts.jsonl
+# L2 + trade accumulator output (microstructure data, grows continuously)
+sol_data_cache/L2_*.jsonl
+sol_data_cache/TRADES_*.jsonl
+
+# Environment variables
+.env
+.env.local
+
+# Coverage
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+
+# pytest
+.pytest_cache/
+.tox/
+
+# Test scripts and backtest results
+*_backtest.py
+*_backtest_v*.py
+*_backtest_results.json
+*_backtest_results.png
+*_results_*.json
+*_iter*.py
+run_*.py
+check_*.py
+implement_*.py
+fetch_*.py
+analyze_*.py
+final_*.py
+ml_probability_estimator.py
+momentum_volatility_estimator.py
+
+# Core modules wrongly matched by the throwaway-script rules above. These MUST
+# stay tracked — without perpetual_futures_backtest.py the whole discovery +
+# evolution pipeline fails to import on a fresh clone (the "suite can't collect"
+# symptom), and fetch_binance_futures.py is the data-refresh utility.
+!slate_core/discovery/perpetual_futures_backtest.py
+!slate_core/discovery/fetch_binance_futures.py
+
+# Report files
+*_REPORT.md
+*_ANALYSIS.md
+
+# Data cache directories (optional - uncomment to ignore)
+# btc_data_cache/
+# sol_data_cache/
+
+# PID files (runtime state)
+*.pid
+
+# Regime multi-stream data (fetched, not committed)
+data/multi_stream/
+
+# Bulky regenerable market-data caches (regenerate via fetch_*.py / fetch_basket.py /
+# fetch_yield_pools.py / fetch_amm_pool_data.py). Keep code + results + small summaries.
+sol_data_cache/BASKET_*.json
+sol_data_cache/CEX_*_1d_ohlcv.json
+sol_data_cache/AMM_*USDT_1d.json
+sol_data_cache/yield_pools/*.json
+# ...but keep the small curated pool-basket summary
+!sol_data_cache/yield_pools/_basket_summary.json

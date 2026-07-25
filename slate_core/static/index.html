@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>SLATE Dashboard - Strategy Learning & Autonomous Trading Engine</title>
+    <meta name="description" content="AI-driven autonomous trading strategy discovery system (Paper Trading Only)">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🧪 SLATE Dashboard</h1>
+            <p class="subtitle">Strategy Learning & Autonomous Trading Engine</p>
+            <div class="warning-banner">
+                ⚠️ PAPER TRADING ONLY - No real money is ever risked
+            </div>
+        </header>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card" id="status-card">
+                <h3>Status</h3>
+                <div class="value" id="status">Loading...</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Tests</h3>
+                <div class="value" id="total-tests">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Profitable Strategies</h3>
+                <div class="value" id="profitable">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Best Return</h3>
+                <div class="value" id="best-return">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Best Sharpe</h3>
+                <div class="value" id="best-sharpe">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Average Win Rate</h3>
+                <div class="value" id="avg-win-rate">-</div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <h2>Discovery Control</h2>
+            <div class="control-buttons">
+                <button id="start-btn" onclick="app.startDiscovery()">
+                    <span>▶</span> Start Discovery
+                </button>
+                <button id="stop-btn" class="stop-btn" onclick="app.stopDiscovery()" disabled>
+                    <span>⏸</span> Stop Discovery
+                </button>
+                <button class="refresh-btn" onclick="app.refreshData()">
+                    <span>↻</span> Refresh Data
+                </button>
+                <button class="export-btn" onclick="app.exportToCSV()">
+                    <span>⬇</span> Export CSV
+                </button>
+                <div class="auto-refresh">
+                    <span class="indicator"></span>
+                    Auto-refresh: 5s
+                </div>
+            </div>
+        </div>
+
+        <!-- Natural Language Strategy Generator -->
+        <div class="control-panel nl-strategy-panel">
+            <h2>🤖 Natural Language Strategy Generator</h2>
+            <p class="nl-description">Describe a trading strategy in plain English and SLATE will convert it to a testable strategy.</p>
+
+            <div class="nl-input-group">
+                <textarea id="nl-description" placeholder="Example: Test a mean reversion strategy when RSI is below 30" rows="3"></textarea>
+                <div class="nl-buttons">
+                    <button class="nl-btn" onclick="app.generateNLStrategy()">
+                        <span>⚡</span> Generate Strategy
+                    </button>
+                    <button class="nl-btn test-btn" onclick="app.testNLStrategy()">
+                        <span>▶</span> Generate & Test
+                    </button>
+                </div>
+            </div>
+
+            <div id="nl-result" class="nl-result" style="display: none;"></div>
+
+            <div class="nl-examples">
+                <strong>Example descriptions:</strong>
+                <ul>
+                    <li>"Test a mean reversion strategy when RSI is below 30"</li>
+                    <li>"Create a momentum strategy with EMA 12/26 crossover"</li>
+                    <li>"Test a breakout strategy when volume is high"</li>
+                    <li>"Create a volatility squeeze play strategy"</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <div class="chart-card">
+                <h3>Return Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="returnDistributionChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Win Rate by Type</h3>
+                <div class="chart-container">
+                    <canvas id="winRateChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Top 10 Strategies by Profit</h3>
+                <div class="chart-container">
+                    <canvas id="topStrategiesChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Performance Metrics</h3>
+                <div class="chart-container">
+                    <canvas id="performanceMetricsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategies List -->
+        <div class="strategy-section">
+            <h2>Strategy Performance</h2>
+            <p id="strategy-status" class="loading">Loading strategies...</p>
+
+            <!-- Filters -->
+            <div class="filters">
+                <label for="type-filter">Filter by Type:</label>
+                <select id="type-filter" onchange="app.filterByType(this.value)">
+                    <option value="all">All Types</option>
+                </select>
+
+                <label for="sort-by">Sort by:</label>
+                <select id="sort-by" onchange="app.sortStrategies(this.value)">
+                    <option value="total_profit_usdt">Profit (USDT)</option>
+                    <option value="total_return_pct">Return (%)</option>
+                    <option value="sharpe_ratio">Sharpe Ratio</option>
+                    <option value="win_rate">Win Rate</option>
+                    <option value="profit_factor">Profit Factor</option>
+                </select>
+
+                <label for="page-size">Per Page:</label>
+                <select id="page-size" onchange="app.changePageSize(this.value)">
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+
+            <!-- Strategy Table -->
+            <div class="table-container">
+                <table id="strategies-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="rank">#</th>
+                            <th class="sortable" data-sort="edge_type">Type</th>
+                            <th class="sortable" data-sort="edge_description">Description</th>
+                            <th class="sortable" data-sort="total_return_pct">Return</th>
+                            <th class="sortable" data-sort="total_profit_usdt">Profit (USDT)</th>
+                            <th class="sortable" data-sort="sharpe_ratio">Sharpe</th>
+                            <th class="sortable" data-sort="win_rate">Win Rate</th>
+                            <th class="sortable" data-sort="max_drawdown_pct">Drawdown</th>
+                            <th class="sortable" data-sort="profit_factor">Profit Factor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="strategies-body">
+                        <tr>
+                            <td colspan="9" class="text-center">Loading strategies...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination">
+                <button onclick="app.previousPage()" id="prev-btn">← Previous</button>
+                <span class="page-info" id="page-info">Page 1 of 1</span>
+                <button onclick="app.nextPage()" id="next-btn">Next →</button>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="links-section">
+            <h2>Quick Links</h2>
+            <a href="/docs" target="_blank">📚 API Documentation</a>
+            <a href="/redoc" target="_blank">📖 ReDoc</a>
+            <a href="/api/discovery/statistics" target="_blank">📊 Statistics JSON</a>
+            <a href="/test" target="_blank">🔧 Diagnostic Tool</a>
+        </div>
+
+        <!-- Benchmark Comparison Panel -->
+        <div class="benchmark-section">
+            <h2>📈 Benchmark Comparison</h2>
+            <p class="benchmark-description">Strategy performance compared to Buy & Hold baseline</p>
+            <p id="benchmark-status" class="loading">Loading benchmark data...</p>
+
+            <!-- Benchmark Summary Cards -->
+            <div class="benchmark-summary">
+                <div class="benchmark-card">
+                    <h4>Beat Market Rate</h4>
+                    <div class="benchmark-value" id="beat-market-rate">-</div>
+                    <div class="benchmark-sub" id="beat-market-count">-</div>
+                </div>
+                <div class="benchmark-card">
+                    <h4>Cumulative Excess Return</h4>
+                    <div class="benchmark-value" id="cumulative-excess">-</div>
+                    <div class="benchmark-sub">vs Buy & Hold</div>
+                </div>
+                <div class="benchmark-card">
+                    <h4>Information Ratio</h4>
+                    <div class="benchmark-value" id="information-ratio">-</div>
+                    <div class="benchmark-sub">Risk-adjusted excess</div>
+                </div>
+                <div class="benchmark-card">
+                    <h4>Avg Excess Return</h4>
+                    <div class="benchmark-value" id="avg-excess-return">-</div>
+                    <div class="benchmark-sub">Per strategy</div>
+                </div>
+            </div>
+
+            <!-- Benchmark Comparison Chart -->
+            <div class="benchmark-chart-container">
+                <canvas id="benchmarkChart"></canvas>
+            </div>
+
+            <!-- Top vs Worst Performers -->
+            <div class="benchmark-performers">
+                <div class="performer-section">
+                    <h3>🏆 Top vs Market</h3>
+                    <div id="top-performers-list"></div>
+                </div>
+                <div class="performer-section">
+                    <h3>📉 Worst vs Market</h3>
+                    <div id="worst-performers-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategy Correlation Analysis Panel -->
+        <div class="correlation-section">
+            <h2>🔗 Strategy Correlation Analysis</h2>
+            <p class="correlation-description">Identify diversification opportunities and redundant strategies</p>
+            <p id="correlation-status" class="loading">Loading correlation data...</p>
+
+            <!-- Correlation Summary -->
+            <div class="correlation-summary">
+                <div class="correlation-card">
+                    <h4>Total Strategy Types</h4>
+                    <div class="correlation-value" id="total-types">-</div>
+                </div>
+                <div class="correlation-card">
+                    <h4>High Correlation Pairs</h4>
+                    <div class="correlation-value" id="high-corr-pairs">-</div>
+                    <div class="correlation-sub">Potential redundancy</div>
+                </div>
+                <div class="correlation-card">
+                    <h4>Low Correlation Pairs</h4>
+                    <div class="correlation-value" id="low-corr-pairs">-</div>
+                    <div class="correlation-sub">Good diversification</div>
+                </div>
+            </div>
+
+            <!-- Correlation Matrix -->
+            <div class="correlation-matrix-container">
+                <h3>Correlation Matrix</h3>
+                <div id="correlation-matrix"></div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="correlation-recommendations">
+                <div class="recommendation-section">
+                    <h3>⚠️ Potentially Redundant Strategies</h3>
+                    <p class="recommendation-desc">These strategy types show high correlation (>0.8) and may be redundant</p>
+                    <div id="redundant-strategies-list"></div>
+                </div>
+                <div class="recommendation-section">
+                    <h3>💡 Diversification Opportunities</h3>
+                    <p class="recommendation-desc">These strategy types show low correlation (<0.3) and provide good diversification</p>
+                    <div id="diversification-opportunities-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Portfolio Optimization Panel -->
+        <div class="portfolio-section">
+            <h2>🎯 Portfolio Optimization</h2>
+            <p class="portfolio-description">Combine multiple strategies optimally using modern portfolio theory</p>
+            <p id="portfolio-status" class="loading">Loading portfolio optimization...</p>
+
+            <!-- Optimization Controls -->
+            <div class="optimization-controls">
+                <label for="optimization-method">Optimization Method:</label>
+                <select id="optimization-method" onchange="app.optimizePortfolio(this.value)">
+                    <option value="mean_variance">Mean-Variance (Markowitz)</option>
+                    <option value="risk_parity">Risk Parity</option>
+                    <option value="sharpe_ratio">Maximize Sharpe Ratio</option>
+                    <option value="equal_weight">Equal Weight</option>
+                </select>
+                <button class="optimize-btn" onclick="app.optimizePortfolio()">
+                    <span>🔄</span> Re-optimize
+                </button>
+            </div>
+
+            <!-- Portfolio Summary -->
+            <div class="portfolio-summary">
+                <div class="portfolio-card">
+                    <h4>Expected Return</h4>
+                    <div class="portfolio-value" id="portfolio-return">-</div>
+                    <div class="portfolio-sub">Annualized return</div>
+                </div>
+                <div class="portfolio-card">
+                    <h4>Expected Profit</h4>
+                    <div class="portfolio-value" id="portfolio-profit">-</div>
+                    <div class="portfolio-sub">On $10,000 capital</div>
+                </div>
+                <div class="portfolio-card">
+                    <h4>Portfolio Sharpe</h4>
+                    <div class="portfolio-value" id="portfolio-sharpe">-</div>
+                    <div class="portfolio-sub">Risk-adjusted return</div>
+                </div>
+                <div class="portfolio-card">
+                    <h4>Diversification Ratio</h4>
+                    <div class="portfolio-value" id="diversification-ratio">-</div>
+                    <div class="portfolio-sub">Higher is better</div>
+                </div>
+            </div>
+
+            <!-- Portfolio Allocations -->
+            <div class="portfolio-allocations-container">
+                <h3>Optimal Strategy Allocations</h3>
+                <div id="portfolio-allocations-list"></div>
+            </div>
+
+            <!-- Portfolio Chart -->
+            <div class="portfolio-chart-container">
+                <canvas id="portfolioChart"></canvas>
+            </div>
+
+            <!-- Portfolio Metrics -->
+            <div class="portfolio-metrics">
+                <h3>Portfolio Analysis</h3>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <span class="metric-label">Total Strategies:</span>
+                        <span class="metric-value" id="total-strategies">-</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Effective Strategies (>1%):</span>
+                        <span class="metric-value" id="effective-strategies">-</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Top Allocation:</span>
+                        <span class="metric-value" id="top-allocation">-</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Expected Max Drawdown:</span>
+                        <span class="metric-value" id="portfolio-drawdown">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Modules -->
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

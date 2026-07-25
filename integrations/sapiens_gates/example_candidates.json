@@ -1,0 +1,32 @@
+[
+  {
+    "id": "trend-ema-cross-10-200-SOL",
+    "mc_p_value": 0.0004,
+    "null_description": "block-shuffled daily returns Monte Carlo, n=10000 (SLATE rigorous_validation)",
+    "no_lookahead_verified": true,
+    "costs_modeled": true,
+    "method_integrity": 0.8,
+    "oos_passed": true,
+    "forward_test_passed": false,
+    "cross_asset_confirmed": false,
+    "has_mechanism": true,
+    "notes": "example only — numbers are illustrative, not a claimed result"
+  },
+  {
+    "id": "carry-funding-threshold-0-HL",
+    "mc_p_value": 0.03,
+    "null_description": "permuted funding-sign null, n=1000",
+    "no_lookahead_verified": true,
+    "costs_modeled": true,
+    "oos_passed": false,
+    "notes": "example only"
+  },
+  {
+    "id": "overfit-sweep-winner-4711",
+    "mc_p_value": null,
+    "no_lookahead_verified": false,
+    "costs_modeled": true,
+    "oos_passed": null,
+    "notes": "example of an unvetted sweep winner — should come out UNCALIBRATED / not entered"
+  }
+]

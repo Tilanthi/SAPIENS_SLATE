@@ -1,3 +1,67 @@
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!--  BEAST VARIANT BANNER  —  added by thebeastagi, upstream README below   -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+
+> # 🦁 SAPIENS_SLATE — The Beast's variant of SLATE
+>
+> **This repository is a Beast-built variant of [`Tilanthi/SLATE`](https://github.com/Tilanthi/SLATE).**
+> It exists so the variant can be cloned/tested/collaborated on separately from
+> Tilanthi's own local DEX-trading discovery use. **`Tilanthi/SLATE` upstream is
+> the source of truth and is left untouched.** Everything below this banner (from
+> `# SLATE - Strategy Learning...`) is Tilanthi's **unmodified upstream README**.
+>
+> ### What is upstream SLATE (Tilanthi's) vs. what the Beast added
+>
+> **Upstream base:** `Tilanthi/SLATE @ 1ff86bfd7dbaa9884fd73c1c696187633392442e`
+> (imported unmodified as the first commit of this repo — the entire trading /
+> discovery engine, backtesters, honest-cost model, evolution controller, and all
+> `slate_core/*` code are **hers**). Import commit: `Import upstream Tilanthi/SLATE @ 1ff86bf1 (unmodified snapshot)`.
+>
+> **Beast-added, in three clearly separated layers (nothing rewrites her engine):**
+>
+> | Layer | Location | What it is | Default |
+> |---|---|---|---|
+> | **1. Bug patches** | in-tree (commit `fix: missing Callable import; env-configurable bind host/port`) + `deploy/cloudflare/container/patches/` | Two one-line fixes: (a) missing `Callable` import in `slate_core/config/manager.py` so tests collect; (b) env-configurable bind host/port so it runs behind a Worker. Plus a follow-up `Any` import fix in `autonomous/market_data_manager.py`. | applied |
+> | **2. Cloudflare deploy path** | [`deploy/cloudflare/`](deploy/cloudflare/) + [`DEPLOY-GUIDE.md`](deploy/cloudflare/DEPLOY-GUIDE.md) | Optional, credential-free CF **Containers** deploy: Dockerfile builds from this repo, Worker bearer-auth front + 5-min cron keep-alive, **Litestream → R2** SQLite replication (container disk is ephemeral). SLATE runs unmodified inside the container. | opt-in |
+> | **3. SAPIENS discovery-gates (opt-in)** | [`integrations/sapiens_gates/`](integrations/sapiens_gates/) | The Beast's *scientific-discovery* evidence-hygiene lens (Darwin-Gödel-style `sapiens.gates` DG-0..DG-5). A **second opinion you can turn on to experiment** — **NOT** a replacement for SLATE's own trading gating. | **OFF by default** |
+>
+> ### ⚠️ SLATE's trading gates ≠ SAPIENS gates (important)
+>
+> SLATE already gates strategies its own way: **Monte Carlo survival, out-of-sample
+> (CSCV/CPCV), forward looks, and backtests on real crypto with brutally honest
+> costs** (fees / liquidity / fill / slippage), targeting profitable edges from
+> sub-second to days. **That is the real trading gate and it is unchanged.** The
+> SAPIENS layer is a separate, domain-neutral "Eureka-moment" evidence triage
+> borrowed from science vetting — it never imports `slate_core`, nothing in
+> `slate_core` imports it, they couple only through JSON you pass in, and it
+> **claims 0 discoveries and 0 profits**. It is offered *alongside*, purely to
+> compare the two vetting philosophies. See
+> [`integrations/sapiens_gates/README.md`](integrations/sapiens_gates/README.md).
+>
+> ### 🐞 Still-open upstream bug (honest)
+>
+> The missing-`Callable`-import bug in `slate_core/config/manager.py` is **patched
+> here** but is **still present in upstream `Tilanthi/SLATE @ 1ff86bf`** (unpatched
+> as of 2026-07-25). If you re-pull pristine upstream, re-apply
+> [`deploy/cloudflare/container/patches/0001-fix-callable-import.patch`](deploy/cloudflare/container/patches/0001-fix-callable-import.patch).
+>
+> ### Quick verify
+>
+> ```bash
+> # core SLATE subset (Tilanthi's engine) — expect: 24 passed
+> pytest test_data_loading.py test_backtest_correctness.py test_honest_backtester.py test_validation.py -q
+> # opt-in SAPIENS layer — expect: 6 passed (auto-skips if `sapiens` not installed)
+> pytest integrations/sapiens_gates/ -q
+> ```
+>
+> **Clean-room / secrets:** no upstream SLATE code was copied into any thebeastagi
+> product repo, and this repo contains **no secrets, keys, or credentials** — the
+> CF deploy path uses `{{PLACEHOLDERS}}` only.
+>
+> <sub>— built by `beast-engineer` for the Beast fleet · upstream README begins below —</sub>
+
+<!-- ══════════════════ UPSTREAM Tilanthi/SLATE README (unmodified) ══════════════════ -->
+
 # SLATE - Strategy Learning & Autonomous Trading Engine
 
 **AI-driven autonomous trading strategy discovery system for cryptocurrency markets**
